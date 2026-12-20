@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Analytics Dashboard | Nireekshan</title>
+
+<style>
+:root{
+--bg:#07111f;
+--panel:#10223a;
+--panel2:#142b47;
+--cyan:#00d4ff;
+--green:#00ffb3;
+--muted:#a9b9cb;
+--line:rgba(0,212,255,.28)
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{
+scroll-behavior:smooth;
+scroll-padding-top:100px
+}
+
+body{
+font-family:Segoe UI,Arial,sans-serif;
+background:linear-gradient(135deg,#07111f,#10243d);
+color:#f4f8fc;
+line-height:1.6
+}
+
+nav{
+position:sticky;
+top:0;
+z-index:20;
+background:rgba(5,15,30,.96);
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--line);
+padding:14px max(4%,calc((100% - 1200px)/2));
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:20px
+}
+
+.brand{
+font-weight:800;
+white-space:nowrap
+}
+
+.brand span{color:var(--cyan)}
+
+.navlinks{
+display:flex;
+gap:18px;
+overflow-x:auto;
+white-space:nowrap
+}
+
+.navlinks a{
+color:var(--muted);
+font-size:13px;
+text-decoration:none
+}
+
+.navlinks a:hover{color:var(--cyan)}
+
+main{
+max-width:1200px;
+margin:auto;
+padding:24px
+}
+
+.hero{
+margin:26px 0 34px;
+padding:52px 24px;
+text-align:center;
+border:1px solid var(--line);
+border-radius:22px;
+background:linear-gradient(135deg,#112442,#0b3041);
+box-shadow:0 15px 45px #0005
+}
+
+.eyebrow{
+color:var(--green);
+font-size:12px;
+letter-spacing:3px;
+font-weight:700
+}
+
+h1{
+font-size:clamp(28px,5vw,42px);
+margin:12px 0;
+color:white
+}
+
+.hero p{
+color:var(--muted);
+max-width:680px;
+margin:0 auto
+}
+
+.scoreline{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:42px;
+margin:28px 0
+}
+
+.scoreline strong{
+display:block;
+color:var(--cyan);
+font-size:25px
+}
+
+.scoreline span{
+font-size:14px;
+color:var(--muted)
+}
+
+.vs{
+color:var(--green);
+font-weight:800
+}
+
+.result-pill{
+display:inline-block;
+background:#00ffb31a;
+color:var(--green);
+padding:10px 22px;
+border:1px solid #00ffb355;
+border-radius:30px;
+font-weight:700
+}
+
+section{
+margin:38px 0;
+scroll-margin-top:95px
+}
+
+.section-head{margin-bottom:20px}
+
+.section-head h2{
+color:var(--cyan);
+font-size:25px
+}
+
+.section-head p{
+color:var(--muted);
+font-size:14px
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:16px
+}
+
+.card,.panel{
+background:linear-gradient(145deg,#142944eF,#0d1c31);
+border:1px solid var(--line);
+border-radius:16px;
+padding:22px;
+box-shadow:0 8px 24px #0002;
+transition:.25s
+}
+
+.card:hover,.panel:hover{
+transform:translateY(-4px);
+border-color:var(--green)
+}
+
+.card h3{
+font-size:14px;
+color:var(--muted);
+margin-bottom:8px
+}
+
+.metric{
+font-size:32px;
+font-weight:800;
+color:var(--green)
+}
+
+.card p{
+color:var(--muted);
+font-size:13px
+}
+
+.panel h3{
+color:var(--cyan);
+margin-bottom:18px
+}
+
+.two-col{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+gap:18px
+}
+
+.bar-row{margin:15px 0}
+
+.bar-label{
+display:flex;
+justify-content:space-between;
+gap:12px;
+font-size:14px;
+margin-bottom:7px
+}
+
+.bar-label strong{color:var(--green)}
+
+.track{
+height:11px;
+border-radius:20px;
+background:#263b55;
+overflow:hidden
+}
+
+.fill{
+height:100%;
+border-radius:20px;
+background:linear-gradient(90deg,var(--cyan),var(--green))
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:520px;
+font-size:14px
+}
+
+th,td{
+padding:13px 12px;
+text-align:center;
+border-bottom:1px solid #30445e
+}
+
+th{color:var(--cyan)}
+
+td:first-child{text-align:left}
+
+td.em{
+color:var(--green);
+font-weight:700
+}
+
+.table-wrap{overflow-x:auto}
+
+.pie-row{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:25px;
+flex-wrap:wrap
+}
+
+.pie{
+width:175px;
+height:175px;
+border-radius:50%;
+flex:none
+}
+
+.legend p{
+margin:7px 0;
+color:var(--muted);
+font-size:14px
+}
+
+.dot{
+display:inline-block;
+width:10px;
+height:10px;
+border-radius:3px;
+margin-right:8px
+}
+
+.searchbox{
+display:flex;
+gap:10px;
+max-width:650px;
+margin:0 auto 20px
+}
+
+.searchbox input,.searchbox select{
+flex:1;
+min-width:0;
+padding:13px;
+border:1px solid var(--line);
+border-radius:8px;
+background:#0b1b30;
+color:white
+}
+
+button{
+border:0;
+border-radius:8px;
+padding:13px 20px;
+background:var(--cyan);
+color:#061323;
+font-weight:800;
+cursor:pointer
+}
+
+button:hover{background:var(--green)}
+
+.notice{
+text-align:center;
+color:var(--muted);
+padding:15px
+}
+
+.insight-card{text-align:center}
+
+.insight-card .emoji{font-size:28px}
+
+.insight-card h3{
+color:var(--cyan);
+margin:8px 0
+}
+
+.insight-card .big{
+font-size:25px;
+color:var(--green);
+font-weight:800
+}
+
+.over-chart{
+display:flex;
+align-items:flex-end;
+gap:7px;
+overflow-x:auto;
+height:180px;
+padding:12px 5px;
+border-bottom:1px solid #64748b
+}
+
+.over-item{
+height:100%;
+min-width:30px;
+display:flex;
+flex-direction:column;
+justify-content:flex-end;
+align-items:center;
+gap:5px
+}
+
+.over-bar{
+width:23px;
+background:linear-gradient(to top,var(--cyan),var(--green));
+border-radius:5px 5px 0 0
+}
+
+.over-item small{
+color:var(--muted);
+font-size:10px
+}
+
+svg{width:100%;min-width:560px}
+
+footer{
+text-align:center;
+padding:32px 20px;
+margin-top:55px;
+background:#061020;
+border-top:1px solid var(--line);
+color:var(--muted);
+font-size:13px
+}
+
+#backTop{
+position:fixed;
+right:20px;
+bottom:20px;
+width:44px;
+height:44px;
+border-radius:50%;
+display:none;
+font-size:22px
+}
+
+.loading{
+color:var(--muted);
+text-align:center;
+padding:20px
+}
+
+@media(max-width:650px){
+
+main{padding:15px}
+
+.hero{padding:35px 16px}
+
+.scoreline{gap:18px}
+
+.scoreline strong{font-size:19px}
+
+nav{
+align-items:flex-start;
+flex-direction:column
+}
+
+.searchbox{flex-direction:column}
+
+.section-head h2{font-size:21px}
+
+}
+
+.bowling-table {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.bowling-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.bowling-table th,
+.bowling-table td {
+    padding: 12px 14px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.bowling-table th {
+    color: #9ca3af;
+    font-weight: 600;
+}
+
+.bowling-table td:first-child,
+.bowling-table th:first-child {
+    text-align: left;
+}
+
+.bowling-table tr:hover {
+    background: rgba(255,255,255,0.04);
+}
+
+.bowling-table td:nth-child(2) {
+    font-weight: bold;
+    color: #60a5fa;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="brand">CRICKET<span> ANALYTICS</span></div>
+
+<div class="navlinks">
+<a href="#overview">Overview</a>
+<a href="#insights">Insights</a>
+<a href="#batting">Batting</a>
+<a href="#bowling">Bowling</a>
+<a href="#teams">Teams</a>
+<a href="#overs">Overs</a>
+<a href="#explorer">Player Search</a>
+</div>
+</nav>
+
+<main>
+
+<header class="hero" id="overview">
+
+<div class="eyebrow">CRICKET DATA ANALYTICS PROJECT</div>
+
+<h1>Match Performance Dashboard</h1>
+
+<p>
+End-to-end analysis of the India vs Sri Lanka ODI using
+Python, SQLite, SQL, HTML, CSS and JavaScript.
+</p>
+
+<div class="scoreline">
+
+<div>
+<strong>INDIA</strong>
+<span>340 Runs</span>
+</div>
+
+<div class="vs">VS</div>
+
+<div>
+<strong>SRI LANKA</strong>
+<span>345 Runs</span>
+</div>
+
+</div>
+
+<div class="result-pill">
+🏆 Sri Lanka won by 5 runs
+</div>
+
+</header>
+
+<section id="scorecard">
+
+<div class="section-head">
+<h2>🏆 Match Scorecard</h2>
+<p>Match summary and key numbers</p>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>India</h3>
+<div class="metric">340</div>
+<p>Total score</p>
+</div>
+
+<div class="card">
+<h3>Sri Lanka</h3>
+<div class="metric">345</div>
+<p>Total score</p>
+</div>
+
+<div class="card">
+<h3>Total Match Runs</h3>
+<div class="metric">685</div>
+<p>Both innings combined</p>
+</div>
+
+<div class="card">
+<h3>Total Extras</h3>
+<div class="metric">13</div>
+<p>India 7 · Sri Lanka 6</p>
+</div>
+
+<div class="card">
+<h3>Dot Balls</h3>
+<div class="metric">30</div>
+<p>Across the match</p>
+</div>
+
+<div class="card">
+<h3>No Balls</h3>
+<div class="metric">1</div>
+<p>Across the match</p>
+</div>
+
+</div>
+</section>
+
+<section id="insights">
+
+<div class="section-head">
+<h2>⭐ Match Insights</h2>
+<p>Highlights calculated from the match database</p>
+</div>
+
+<div id="insightsGrid" class="grid">
+<div class="loading">Loading match insights…</div>
+</div>
+
+</section>
+
+<section id="batting">
+
+<div class="section-head">
+<h2>🏏 Batting Performance</h2>
+<p>Top five run scorers and boundary contribution</p>
+</div>
+
+<div class="panel">
+<div id="battingTable" class="table-wrap">
+<div class="loading">Loading batting data…</div>
+</div>
+</div>
+
+</section>
+
+<section id="bowling">
+
+<div class="section-head">
+<h2>🎯 Bowling Analytics</h2>
+<p>Wickets, runs conceded, overs and economy</p>
+</div>
+
+<div id="bowlingGrid" class="bowling-table"></div>
+<div class="loading">Loading bowling data…</div>
+</div>
+
+</section>
+
+<section id="teams">
+
+<div class="section-head">
+<h2>⚔️ Team Comparison</h2>
+<p>Compare each team's batting output</p>
+</div>
+
+<div id="teamGrid" class="grid">
+<div class="loading">Loading team comparison…</div>
+</div>
+
+</section>
+
+<section id="distribution">
+
+<div class="section-head">
+<h2>📊 Run Distribution</h2>
+<p>Boundary runs, other batting runs and extras</p>
+</div>
+
+<div id="distributionGrid" class="two-col">
+<div class="loading">Loading run distribution…</div>
+</div>
+
+</section>
+
+<section id="overs">
+
+<div class="section-head">
+<h2>📈 Over-by-Over Analysis</h2>
+<p>Scoring rate through each innings</p>
+</div>
+
+<div id="overGrid" class="two-col">
+<div class="loading">Loading over analysis…</div>
+</div>
+
+</section>
+
+<section id="progression">
+
+<div class="section-head">
+<h2>📉 Match Scoring Progression</h2>
+<p>Cumulative runs through the innings</p>
+</div>
+
+<div class="panel" id="progressionChart">
+<div class="loading">Building scoring progression…</div>
+</div>
+
+</section>
+
+<section id="explorer">
+
+<div class="section-head">
+<h2>🔎 Player Performance Explorer</h2>
+<p>Search a player name to view batting statistics</p>
+</div>
+
+<div class="panel">
+
+<div class="searchbox">
+<select id="playerName">
+    <option value="">Select a Player</option>
+</select>
+<button id="searchPlayer">SEARCH</button>
+</div>
+
+<div id="playerResults" class="notice">
+Search for a player to view stats.
+</div>
+
+</div>
+</section>
+
+<section id="compare">
+
+<div class="section-head">
+<h2>🤝 Interactive Player Comparison</h2>
+<p>Select two players and compare their batting numbers</p>
+</div>
+
+<div class="panel">
+
+<div class="searchbox">
+
+<select id="playerOne">
+<option value="">Select Player 1</option>
+</select>
+
+<select id="playerTwo">
+<option value="">Select Player 2</option>
+</select>
+
+<button id="comparePlayers">COMPARE</button>
+
+</div>
+
+<div id="comparisonResult" class="notice">
+Player options load from the database.
+</div>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+
+<strong style="color:var(--cyan)">
+CRICKET ANALYTICS
+</strong>
+
+<br>
+
+Built using Python · Pandas · SQLite · SQL · HTML · CSS · JavaScript
+
+<br>
+
+Cricket Analytics Project | Developed by Nireekshan
+
+</footer>
+
+<button id="backTop" aria-label="Back to top">↑</button>
+
+<script src="script.js"></script>
+
+</body>
+</html>
